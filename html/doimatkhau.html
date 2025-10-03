@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đổi Mật Khẩu</title>
+    <link rel="icon" type="image/png" href="../images/logo.jpg">
+    <link rel="stylesheet" href="../css/from-site.css">
+</head>
+<body>
+    <div class="container">
+        <div class="hero-section">
+            <div class="overlay">
+                <div id="thongbao"></div>
+                <div class="form-container">
+                    <h2 style="padding-bottom: 25px;">Đổi Mật Khẩu</h2>
+                    <form action="../php/xulydoimatkhau.php" method="post">
+                        <input type="email" id="email" name="email" placeholder="Email" required>
+                        <input type="password" id="matkhau_cu" name="matkhau_cu" placeholder="Mật khẩu cũ" required>
+                        <input type="password" id="matkhau_moi" name="matkhau_moi" placeholder="Mật khẩu mới" required>
+                        <button type="submit" style="margin-top: 20px;">Xác Nhận</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.querySelector("form").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const email        = document.getElementById("email").value.trim();
+            const oldPassword  = document.getElementById("matkhau_cu").value.trim();
+            const newPassword  = document.getElementById("matkhau_moi").value.trim();
+
+            fetch("http://localhost:8000/NienLuan/php/xulydoimatkhau.php", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `email=${encodeURIComponent(email)}&matkhau_cu=${encodeURIComponent(oldPassword)}&matkhau_moi=${encodeURIComponent(newPassword)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                const messageBox = document.createElement("div");
+                messageBox.style.marginTop = "15px";
+                messageBox.style.color = data.status === "success" ? "green" : "red";
+                messageBox.textContent = data.message;
+
+                const oldMessage = document.querySelector(".form-container div.message");
+                if (oldMessage) oldMessage.remove();
+
+                messageBox.classList.add("message");
+                document.querySelector(".form-container").appendChild(messageBox);
+
+                if (data.status === "success") {
+                setTimeout(() => {
+                    window.location.href = "../html/dangnhap.html"; // hoặc trang bạn muốn
+                }, 1500);
+            }
+            })
+            .catch(error => {
+                console.error("Lỗi khi gửi yêu cầu:", error);
+            });
+        });
+    </script>
+</body>
+</html>

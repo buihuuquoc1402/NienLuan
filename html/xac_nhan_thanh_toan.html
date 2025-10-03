@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thanh toán qua QR</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <link rel="stylesheet" href="../css/from-site.css">
+</head>
+<body>
+    <div class="container">
+        <div class="hero-section">
+            <div class="overlay">
+                <div id="thongbao"></div>
+                <div class="form-container">
+                    <h2>Quét mã QR để thanh toán</h2>
+
+                    <div class="info" id="thong-tin-ve"></div>
+                    <div class="info" id="tong-tien" style="margin: 5px 0 5px 0;"></div>
+                    <div class="info">Nội dung chuyển khoản: <strong id="noi-dung"></strong></div>
+
+                    <div class="qr-box" style="padding-left: 120px;">
+                    <canvas id="qrCanvas" style="margin: 15px 0 15px 0;"></canvas>
+                    </div>
+
+                    <button class="btn" onclick="xacNhan()">Tôi đã thanh toán</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const tongTien = localStorage.getItem("tong_tien") || 4500000; // fallback
+
+    document.getElementById("thong-tin-ve").innerText = `Khách hàng: ${user.hoten} (${user.email})`;
+    document.getElementById("tong-tien").innerText = `Tổng tiền cần thanh toán: ${parseInt(tongTien).toLocaleString()}đ`;
+
+    const noiDungCK = `Thanh toan ve tau - ${user.hoten}`;
+    document.getElementById("noi-dung").innerText = noiDungCK;
+
+    const qrData = `STK: 123456789 - Ngân hàng ABC\nSố tiền: ${tongTien}đ\nNội dung: ${noiDungCK}`;
+
+    QRCode.toCanvas(document.getElementById("qrCanvas"), qrData, { width: 200 }, function (error) {
+      if (error) console.error(error);
+    });
+
+    function xacNhan() {
+      const duLieu = JSON.parse(localStorage.getItem("du_lieu_thanh_toan"));
+      const gheChieuDi = JSON.parse(localStorage.getItem("ghe_chieu_di")) || [];
+      const gheChieuVe = JSON.parse(localStorage.getItem("ghe_chieu_ve")) || [];
+
+      fetch("../php/luu_dat_ve.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          ...duLieu,
+          ghe_di: gheChieuVe, 
+          ghe_ve: gheChieuVe || []
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+          console.log("Kết quả lưu:", data);
+
+          if (data.success) {
+            // B2: Update trạng thái ghế
+            return fetch("../php/update_ghe.php", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                  ghe_di: gheChieuDi,
+                  ghe_ve: gheChieuVe || []
+                })
+            });
+          } else {
+            throw new Error("Không thể lưu vé");
+          }
+      })
+      .then(res => res.json())
+      .then(update => {
+          console.log("Kết quả cập nhật ghế:", update);
+          // B3: Chuyển đến trang cảm ơn
+          window.location.href = "cam_on.html";
+      })
+      .catch(error => {
+          console.error("Lỗi khi gửi dữ liệu:", error);
+      });
+      
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thanh toán vé tàu</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/from-site.css">
+  <style>
+    .overlay {
+      height: 100%;
+    }
+
+    .form-container {
+      margin-top: 70px;
+      height: auto;
+      overflow: visible;
+      margin-left: -120px;
+      width: 600px;
+    }
+
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="overlay">
+        <div class="form-container">
+          <h2 style="color: black;">Xác nhận & Thanh toán</h2>
+
+          <div class="summary">
+            <h3 style="color: orange; padding: 5px 0 5px 0;">Thông tin hành khách:</h3>
+            <p id="thong-tin-user"></p>
+
+            <h3 style="color: orange; padding: 5px 0 5px 0;">Loại vé:</h3>
+            <p id="loai-ve"></p>
+
+            <h3 style="color: orange; padding: 5px 0 5px 0;">Chiều đi:</h3>
+            <p id="thong-tin-di"></p>
+            <p id="ghe-di"></p>
+            <p id="gia-di"></p>
+
+            <h3 style="color: orange; padding: 5px 0 5px 0;">Chiều về:</h3>
+            <p id="thong-tin-ve"></p>
+            <p id="ghe-ve"></p>
+            <p id="gia-ve"></p>
+
+            <h3 style="color: orange; padding: 5px 0 5px 0;">Tổng tiền cần thanh toán:</h3>
+            <p id="tong-tien" style="font-weight: bold; font-size: 18px; color: #ffcc00; margin-bottom: 20px;"></p>
+          </div>
+
+          <button onclick="thanhToan()">Thanh toán</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const thongTinTimVe = JSON.parse(localStorage.getItem("tim_ve"));
+    const id_chuyen_di = localStorage.getItem("chuyen_di_da_chon");
+    const id_chuyen_ve = localStorage.getItem("chuyen_ve_da_chon");
+    const ghe_chieu_di = JSON.parse(localStorage.getItem("ghe_chieu_di")) || [];
+    const ghe_chieu_ve = JSON.parse(localStorage.getItem("ghe_chieu_ve")) || [];
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    let tong_tien = 0;
+    let ngay_ve = null;
+
+    // Hiển thị thông tin người dùng
+    document.getElementById('thong-tin-user').innerText =
+    `Họ tên: ${user.hoten} | Email: ${user.email}`;
+
+    // Hiển thị loại vé
+    document.getElementById('loai-ve').innerText =
+    thongTinTimVe.loai_ve === "khuhoi" ? "Khứ hồi" : "Một chiều";
+
+    // Lấy thông tin chuyến đi
+    fetch('../php/get_chuyen.php', {
+    method: 'POST',
+    body: new URLSearchParams({ id_chuyen: id_chuyen_di })
+    })
+    .then(res => res.json())
+    .then(data => {
+    const gia_ve_di = data.gia_ve;
+    const tien_di = gia_ve_di * ghe_chieu_di.length;
+
+    document.getElementById('thong-tin-di').innerText =
+        `Tàu ${data.ten_tau} – ${data.ga_di} – ${data.ga_den}, Khởi hành: ${data.gio_di}, Ngày: ${data.ngay_di}`;
+    document.getElementById('ghe-di').innerText = `Ghế đã chọn: ${ghe_chieu_di.join(', ')}`;
+    document.getElementById('gia-di').innerText = `Giá: ${gia_ve_di.toLocaleString()}đ x ${ghe_chieu_di.length} vé = ${tien_di.toLocaleString()}đ`;
+
+    tong_tien = tong_tien + tien_di;
+
+    if (thongTinTimVe.trip_type === "motchieu") {
+        document.getElementById('tong-tien').innerText = `${tong_tien.toLocaleString()}đ`;
+    }
+    });
+
+    // Nếu là khứ hồi, lấy thêm thông tin chuyến về
+    if (thongTinTimVe.trip_type === "khuhoi") {
+    fetch('../php/get_chuyen.php', {
+        method: 'POST',
+        body: new URLSearchParams({ id_chuyen: id_chuyen_ve })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const gia_ve_ve = data.gia_ve;
+        const tien_ve = gia_ve_ve * ghe_chieu_ve.length;
+
+        ngay_ve = data.ngay_di;
+
+        document.getElementById('thong-tin-ve').innerText =
+        `Tàu ${data.ten_tau} – ${data.ga_di} – ${data.ga_den}, Khởi hành: ${data.gio_di}, Ngày: ${data.ngay_di}`;
+        document.getElementById('ghe-ve').innerText = `Ghế đã chọn: ${ghe_chieu_ve.join(', ')}`;
+        document.getElementById('gia-ve').innerText = `Giá: ${gia_ve_ve.toLocaleString()}đ x ${ghe_chieu_ve.length} vé = ${tien_ve.toLocaleString()}đ`;
+
+        tong_tien += tien_ve;
+        document.getElementById('tong-tien').innerText = `${tong_tien.toLocaleString()}đ`;
+    });
+    }
+
+    // Xử lý thanh toán
+    function thanhToan() {
+    const du_lieu = {
+        id: user.id,
+        hoten: user.hoten,
+        email: user.email,
+        sdt: user.so_dien_thoai,
+        id_chuyen_di: id_chuyen_di,
+        ghe_chieu_di: ghe_chieu_di,
+        id_chuyen_ve: thongTinTimVe.trip_type === "khuhoi" ? id_chuyen_ve : null,
+        ghe_chieu_ve: thongTinTimVe.trip_type === "khuhoi" ? ghe_chieu_ve : [],
+        loai_ve: thongTinTimVe.trip_type,
+        ga_den: thongTinTimVe.ga_den,
+        ga_di: thongTinTimVe.ga_di,
+        ngay_di: thongTinTimVe.ngay_di,
+        ngay_ve: thongTinTimVe.trip_type === "khuhoi" ? ngay_ve : null,
+        tong_tien: tong_tien
+    };
+
+    localStorage.setItem("du_lieu_thanh_toan", JSON.stringify(du_lieu));
+    localStorage.setItem("tong_tien", tong_tien); // nếu trang sau cần riêng tổng tiền
+
+    // Chuyển sang trang xác nhận thanh toán
+    window.location.href = "xac_nhan_thanh_toan.html";
+    }
+  </script>
+</body>
+</html>

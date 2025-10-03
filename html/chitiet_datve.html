@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Chi tiết đặt vé</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/from-site.css">
+  <style>
+    .ve-box {
+      border: 1px solid orange;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      background-color: #f9f9f9;
+    }
+
+    .ve-box strong {
+        color: orange;
+    }
+    .no-ve {
+      color: red;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .no-ve {
+      color: red;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .btn-huy {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .duoc-huy {
+      background-color: orange;
+      cursor: pointer;
+    }
+
+    .khong-duoc-huy {
+      background-color: gray;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .form-container {
+        height: auto;
+        overflow: visible;
+        margin-left: 30px;
+        margin-top: 20px;
+    }
+
+  </style>
+</head>
+<body>
+    <div class="container">
+    <div class="hero-section">
+      <div class="overlay">
+        <div class="form-container">
+            <h2 style="color: orange;">Chi tiết vé đã đặt</h2>
+            <div id="danh-sach-ve"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const danhSachVe = document.getElementById("danh-sach-ve");
+
+    if (!user || !user.id) {
+      danhSachVe.innerHTML = "<p class='no-ve'>Bạn chưa đăng nhập.</p>";
+    } else {
+      fetch(`../php/get_ve_da_dat.php?id_nguoidat=${user.id}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.length === 0) {
+            danhSachVe.innerHTML = "<p class='no-ve'>Không có vé nào đã đặt.</p>";
+          } else {
+            data.forEach(ve => {
+              const ngayDi = new Date(ve.ngay_di);
+              const homNay = new Date();
+              const msTrongNgay = 1000 * 60 * 60 * 24;
+              const soNgayConLai = Math.floor((ngayDi - homNay) / msTrongNgay);
+              const duocHuy = soNgayConLai >= 2;
+
+              const nutClass = duocHuy ? "btn-huy duoc-huy" : "btn-huy khong-duoc-huy";
+              const nutOnClick = duocHuy
+                ? `huyVe(${ve.id_dat_ve})`
+                : `alert('Không thể hủy vé trong vòng 2 ngày trước khi tàu chạy.')`;
+
+              const veHTML = `
+                <div class="ve-box">
+                  <button
+                    class="${nutClass}"
+                    onclick="${nutOnClick}"
+                    ${duocHuy ? "" : "disabled"}
+                  >Hủy vé</button>
+                  <p><strong>ID vé:</strong> ${ve.id_dat_ve}</p>  
+                  <p><strong>Họ tên:</strong> ${ve.hoten}</p>
+                  <p><strong>Email:</strong> ${ve.email}</p>
+                  <p><strong>Ga đi:</strong> ${ve.ga_di} → <strong>Ga đến:</strong> ${ve.ga_den}</p>
+                  <p><strong>Ngày đi:</strong> ${ve.ngay_di}</p>
+                  ${ve.loai_ve === "khuhoi" ? `<p><strong>Ngày về:</strong> ${ve.ngay_ve}</p>` : ""}
+                  <p><strong>Ghế chiều đi:</strong> ${ve.ghe_chieu_di}</p>
+                  ${ve.loai_ve === "khuhoi" ? `<p><strong>Ghế chiều về:</strong> ${ve.ghe_chieu_ve}</p>` : ""}
+                  <p><strong>Loại vé:</strong> ${ve.loai_ve}</p>
+                  <p><strong>Tổng tiền:</strong> ${parseInt(ve.tong_tien).toLocaleString()}đ</p>
+                </div>
+              `;
+              danhSachVe.innerHTML += veHTML;
+            });
+          }
+        })
+        .catch(err => {
+          console.error("Lỗi khi lấy vé:", err);
+          danhSachVe.innerHTML = "<p class='no-ve'>Không thể tải dữ liệu vé.</p>";
+        });
+    }
+
+    async function huyVe(id_dat_ve) {
+  const gheChieuDi = JSON.parse(localStorage.getItem("ghe_chieu_di")) || [];
+  const gheChieuVe = JSON.parse(localStorage.getItem("ghe_chieu_ve")) || [];
+
+  if (!confirm("Bạn có chắc chắn muốn hủy vé này không?")) return;
+
+  try {
+    // Gửi yêu cầu hủy vé
+    const resHuy = await fetch(`../php/huy_ve.php?id_dat_ve=${id_dat_ve}`, {
+      method: "DELETE"
+    });
+
+    if (!resHuy.ok) {
+      const rawText = await resHuy.text();
+      throw new Error("Lỗi HTTP: " + resHuy.status + " - " + rawText);
+    }
+
+    const contentTypeHuy = resHuy.headers.get("content-type");
+    if (!contentTypeHuy || !contentTypeHuy.includes("application/json")) {
+      const rawText = await resHuy.text();
+      throw new Error("Phản hồi không phải JSON: " + rawText);
+    }
+
+    const data = await resHuy.json();
+    if (!data.success) throw new Error(data.message || "Lỗi khi hủy vé");
+
+    // Gộp ghế đi + về
+    const gheHuy = [...gheChieuDi, ...gheChieuVe];
+
+    // Gửi yêu cầu cập nhật ghế
+    const resUpdate = await fetch("../php/update_huy_ghe.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ ghe: gheHuy })
+    });
+
+    if (!resUpdate.ok) {
+      const rawText = await resUpdate.text();
+      throw new Error("Lỗi HTTP khi cập nhật ghế: " + resUpdate.status + " - " + rawText);
+    }
+
+    const contentTypeUpdate = resUpdate.headers.get("content-type");
+    if (!contentTypeUpdate || !contentTypeUpdate.includes("application/json")) {
+      const rawText = await resUpdate.text();
+      throw new Error("Phản hồi không phải JSON: " + rawText);
+    }
+
+    const update = await resUpdate.json();
+
+    if (update.success) {
+      alert("✅ Hủy vé thành công, ghế đã được trả lại!");
+    } else {
+      alert("⚠️ Hủy vé thành công nhưng lỗi khi cập nhật ghế: " + (update.message || ""));
+    }
+
+    // Xóa dữ liệu ghế khỏi localStorage
+    localStorage.removeItem("ghe_chieu_di");
+    localStorage.removeItem("ghe_chieu_ve");
+
+    location.reload();
+  } catch (err) {
+    console.error("❌ Lỗi khi hủy vé:", err);
+    alert("Đã xảy ra lỗi: " + (err.message || "Không rõ nguyên nhân"));
+  }
+}
+
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mua Bán Vé Tàu Trực Tuyến</title>
+    <link rel="icon" type="image/png" href="../images/logo.jpg">
+    <link rel="stylesheet" href="../css/site.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="hero-section">
+            <div class="overlay">
+                <header>
+                    <div class="logo">VIETNAM <span>TRAIN</span></div>
+                    
+                    <div class="user-info" id="userInfo" style="display: none;">
+                        <span id="userName"></span>
+                        <button onclick="logout()">Đăng Xuất</button>
+                    </div>
+
+                    <div class="menu-wrapper">
+                        <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+                        <div class="menu" id="dropdownMenu">
+                            <a href="#" onclick="handleDangKy()">Đăng Ký</a>
+                            <a href="#" onclick="handleDangNhap()">Đăng Nhập</a>
+                            <a href="#" onclick="handleDoiMatKhau()">Đổi Mật Khẩu</a>
+                            <a href="#" onclick="handleChiTietDatVe()">Chi Tiết Đặt Vé</a>
+                        </div>
+                    </div>
+                </header>
+                <div class="hero-content">
+                    <h1>ĐƯỜNG SẮT<br><span>VIỆT NAM</span></h1>
+                    <p>Hành trình bắt đầu bằng một tấm vé – Nhanh chóng, tiện lợi và đi khắp mọi nơi!</p>
+                    <a href="#" onclick="handleDatVe()" target="_blank" class="btn">ĐẶT VÉ</a>
+
+                </div>
+            </div>
+        </div>
+        <footer class="info-bar">
+            <div class="info-item">
+                <i class="icon">&#128337;</i>
+                <div>
+                    <strong>GIỜ HOẠT ĐỘNG</strong><br />
+                    Thứ 2-Chủ nhật: 02:00-23:30
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="icon">&#127968;</i>
+                <div>
+                    <strong>ĐỊA ĐIỂM</strong><br />
+                    Số 02 Bùi Thị Xuân, phường Thuận Hóa, TP Huế
+                </div>
+            </div>
+            <div class="info-item">
+                <i class="icon">&#128222;</i>
+                <div>
+                    <strong>HOTLINE</strong><br />
+                    1900 6469
+                </div>
+            </div>
+        </footer>
+        <section class="room-section">
+            <h2 class="section-title">Loại Tàu</h2>
+            <div class="room-list">
+                <!--Room 1-->
+                <div class="room-card">
+                    <div class="room-img">
+                        <img src="../images/train3.jpg" alt="Standard Room">
+                        <div class="room-badge">ONLY 2 ROOM LEFT</div>
+                    </div>
+                    <div class="room-info">
+                        <h3>TÀU TIỂU CHUẨN</h3>
+                        <p>Tàu tiêu chuẩn là lựa chọn phổ biến cho mọi hành khách, với chỗ ngồi cơ bản, không gian gọn gàng và mức giá tiết kiệm. Phù hợp cho những chuyến đi thường xuyên, đúng giờ và tiện lợi trong từng hành trình...</p>
+                        <a href="#" onclick="handleDatVe()" target="_blank" class="btn-dark">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+                <!-- Room 2 -->
+                <div class="room-card">
+                    <div class="room-img">
+                        <img src="../images/train3.jpg" alt="Deluxe Room">
+                        <div class="room-badge">ONLY 1 ROOM LEFT</div>
+                    </div>
+                    <div class="room-info">
+                        <h3>TÀU CAO CẤP</h3>
+                        <p>Một dịch vụ tàu cao cấp với đầy đủ tiện nghi, mang đến hành trình thoải mái và đẳng cấp – nơi mỗi chuyến đi là một trải nghiệm đáng nhớ với chất lượng phục vụ chuyên nghiệp...</p>
+                        <a href="#" onclick="handleDatVe()" target="_blank" class="btn-dark2">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+                
+                <!-- Room 3 -->
+                <div class="room-card">
+                    <div class="room-img">
+                        <img src="../images/train3.jpg" alt="Premier Room">
+                        <div class="room-badge">ONLY 3 ROOM LEFT</div>
+                    </div>
+                    <div class="room-info">
+                        <h3>TÀU CAO TỐC</h3>
+                        <p>Lựa chọn lý tưởng cho những hành trình nhanh chóng, tiện nghi và hiện đại. Với vận tốc vượt trội, dịch vụ chuyên nghiệp, tàu cao tốc giúp quý khách tiết kiệm thời gian mà vẫn đảm bảo sự an toàn và thoải mái tối đa...</p>
+                        <a href="#" onclick="handleDatVe()" target="_blank" class="btn-dark">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="luxury-section">
+            <div class="luxury-container">
+                <div class="image-column">
+                    <img src="../images/footer1.jpg" alt="Luxury Room" class="img-down">
+                    <img src="../images/footer3.jpg" alt="Luxury Bathroom" class="img">
+                </div>
+                <div class="text-column">
+                    <h2>Trãi Nghiệm Sang Trọng<br> Bạn Sẽ Nhớ Mãi</h2>
+                    <div class="underline"></div>
+                    <p>
+                        Chào mừng quý khách đến với nhà ga Huế – nơi khởi đầu cho những hành trình đáng nhớ!
+                        Tại đây, chúng tôi mang đến dịch vụ bán vé nhanh chóng, tiện lợi cùng không gian chờ thoải mái, lịch sự. 
+                        Ngay từ khi bước vào khu vực ga, quý khách sẽ cảm nhận được sự thân thiện, chu đáo và chuyên nghiệp trong 
+                        từng khâu phục vụ. Chúng tôi luôn sẵn sàng đồng hành cùng quý khách trên mọi nẻo đường đất nước – an toàn, 
+                        đúng giờ và trọn vẹn niềm tin.
+                    </p>
+                    <a href="#" onclick="handleDatVe()" target="_blank" class="btn-outline">ĐẶT NGAY</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById("dropdownMenu");
+            menu.classList.toggle("open");
+        }
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const user = JSON.parse(localStorage.getItem("user"));
+            const userInfo = document.getElementById("userInfo");
+            const dropdownMenu = document.getElementById("dropdownMenu");
+
+            if (user && user.hoten) {
+                userInfo.style.display = "block";
+                document.getElementById("userName").textContent = `Xin chào, ${user.hoten}`;
+                dropdownMenu.style.display = "block";
+            } else {
+                userInfo.style.display = "none";
+                dropdownMenu.style.display = "block";
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem("user");
+            //sessionStorage.clear(); // Tải lại trang để cập nhật giao diện
+            window.location.reload();
+
+        }
+
+        function isLoggedIn() {
+            const user = JSON.parse(localStorage.getItem("user"));
+            return user && user.hoten;
+        }
+
+        function handleDatVe() {
+        if (isLoggedIn()) {
+            window.open("Dat_ve.html", "_blank");
+        } else {
+            //alert("Vui lòng đăng nhập để đặt vé.");
+            window.location.href = "dangnhap.html";
+        }
+        }
+
+        function handleDoiMatKhau() {
+        if (isLoggedIn()) {
+            window.location.href = "doimatkhau.html";
+        } else {
+            //alert("Vui lòng đăng nhập để đổi mật khẩu.");
+            window.location.href = "dangnhap.html";
+            }
+        }
+
+        function handleDangNhap() {
+        if (isLoggedIn()) {
+            window.location.href = "dangnhap.html";
+        } else {
+            //alert("Vui lòng đăng nhập để đổi mật khẩu.");
+            window.location.href = "dangnhap.html";
+            }
+        }
+
+        function handleDangKy() {
+        if (isLoggedIn()) {
+            window.location.href = "dangky.html";
+        } else {
+            //alert("Vui lòng đăng nhập để đổi mật khẩu.");
+            window.location.href = "dangky.html";
+            }
+        }
+
+        function handleChiTietDatVe() {
+        if (isLoggedIn()) {
+            window.location.href = "chitiet_datve.html";
+        } else {
+            //alert("Vui lòng đăng nhập để đổi mật khẩu.");
+            window.location.href = "dangnhap.html";
+            }
+        }
+    </script>
+</body>
+</html>

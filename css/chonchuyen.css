@@ -1,0 +1,159 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  color: orange;
+}
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+  height: 100%;
+  padding: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-section {
+  height: 100vh;
+  background: url("../images/train2.jpg") no-repeat center center;
+  background-size: cover;
+  position: relative;
+}
+
+.booking-form {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  max-width: 800px;
+  left: 50%;
+  transform: translateX(25%);
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,1);
+}
+
+.header {
+  width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.route-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.route-info span {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.date-picker {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.date-picker button {
+  padding: 10px 15px;
+  border: none;
+  background-color: #f1f1f1;
+  cursor: pointer;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.date-picker button.active {
+  background-color: #00aaff;
+  color: white;
+  font-weight: bold;
+}
+
+.train-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.train-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.train-code {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.availability {
+  background-color: #ffecb3;
+  color: #ff6f00;
+  padding: 5px 10px;
+  border-radius: 5px;
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.time-info {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.price-book {
+  text-align: right;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.book-btn {
+  margin-top: 8px;
+  padding: 10px 15px;
+  background-color: #ff8000;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  position: relative;
+  text-decoration: none;
+}
+
+.book-btn:hover {
+  background-color: #e67300;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .train-option {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .price-book {
+    text-align: left;
+    margin-top: 10px;
+  }
+}

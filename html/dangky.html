@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đăng Ký</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/from-site.css">
+  
+</head>
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="overlay">
+        <div id="thongbao"></div>
+        <div class="form-container">
+          <h2 style="padding-bottom: 25px;">Đăng Ký</h2>
+          <form id="formDangKy">
+            <input type="text" name="hoten" placeholder="Họ và tên" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="matkhau" placeholder="Mật khẩu" required>
+            <button type="submit" style="margin-top: 20px;">Đăng Ký</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+    <script>
+    document.getElementById('formDangKy').addEventListener('submit', function(e) {
+      e.preventDefault(); // Ngăn reload trang
+
+      const formData = new FormData(this);
+
+      fetch('http://localhost:8000/NienLuan/php/xulydangky.php', {  // sửa đường dẫn cho đúng
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        const thongBao = document.getElementById('thongbao');
+        const messageBox = document.createElement("div");
+          messageBox.style.marginTop = "15px";
+          messageBox.style.color = data.status === "success" ? "green" : "red";
+          messageBox.textContent = data.message;
+
+          // Xóa thông báo cũ nếu có
+          const oldMessage = document.querySelector(".form-container div.message");
+          if (oldMessage) oldMessage.remove();
+
+          messageBox.classList.add("message");
+          document.querySelector(".form-container").appendChild(messageBox);
+
+        // Tự động ẩn sau 3 giây
+        if (data.status === "success") {
+            setTimeout(() => {
+            window.location.href = "../html/dangnhap.html"; // hoặc trang bạn muốn
+            }, 1500);
+          }
+      })
+
+      .catch(error => {
+        console.error('Lỗi fetch:', error);
+        document.getElementById('thongbao').innerText = 'Lỗi kết nối đến server.';
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Kết Quả Tìm Vé</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/from-site.css">
+</head>
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="overlay">
+        <div id="thongbao"></div>
+        <div class="form-container">
+          <div class="container">
+            <h2 style="color: orange;">Kết quả chuyến tàu</h2>
+            <div id="ketqua"></div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const data = JSON.parse(localStorage.getItem("tim_ve"));
+    if (!data || data.trip_type !== "khuhoi") {
+        document.getElementById("ketqua").textContent = "Không có dữ liệu hoặc không phải vé khứ hồi.";
+        return;
+    }
+
+    fetch("../php/xulytimchuyentau.php", {
+        method: "POST",
+        body: new URLSearchParams(data)
+    })
+        .then(res => res.json())
+        .then(result => {
+        const ketqua = document.getElementById("ketqua");
+        ketqua.innerHTML = "";
+
+        if (!result.chuyen_ve || result.chuyen_ve.length === 0) {
+            ketqua.innerHTML = "<p>Không tìm thấy chuyến về phù hợp.</p>";
+            return;
+        }
+
+        ketqua.innerHTML += "<h3>Chuyến về:</h3>";
+        result.chuyen_ve.forEach(c => {
+            const div = document.createElement("div");
+            div.className = "train-info";
+            div.style = "display: flex; justify-content: space-between; color: orange; align-items: center; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;";
+            div.innerHTML = `
+            <div>
+                <p><strong>${c.ten_tau}</strong> (${c.id_chuyen})</p>
+                <p>${c.ga_di} → ${c.ga_den}</p>
+                <p>Ngày về: ${c.ngay_di} | Giờ đi: ${c.gio_di}</p>
+                <p>Giá vé: ${c.gia_ve.toLocaleString()} VNĐ</p>
+            </div>
+            <button class="chon-chuyen" data-id="${c.id_chuyen}">Chọn chuyến</button>
+            `;
+            ketqua.appendChild(div);
+
+            div.querySelector(".chon-chuyen").addEventListener("click", function () {
+            localStorage.setItem("chuyen_ve_da_chon", c.id_chuyen);
+            window.location.href = "chongoi.html";
+            });
+        });
+        });
+    });
+  </script>
+</body>
+</html>

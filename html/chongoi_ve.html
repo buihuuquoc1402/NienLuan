@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Chọn chỗ ngồi về</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/datve.css">
+</head>
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="overlay">
+        <div class="form-container">
+          <div class="train-info">
+            <h2 id="ten-tau">Tàu ... </h2>
+            <p id="lich-trinh" style="margin-top: -15px; color: orange;">Khởi hành: ...</p>
+            <p id="ngay-di" style="margin-bottom: 5px; margin-top: 5px; color: orange;">Ngày đi: ...</p>
+          </div>
+
+          <div class="carriage-list" id="carriage-list">
+            <!-- Danh sách toa sẽ được render ở đây -->
+          </div>
+
+          <div id="toa-display">
+            <!-- Sơ đồ ghế sẽ hiển thị ở đây -->
+          </div>
+
+          <div class="legend">
+            <span class="box sold"></span> Đã bán
+            <span class="box available"></span> Còn trống
+            <span class="box selected"></span> Đang chọn
+        </div>
+
+          <button id="dat-ve" onclick="datVe()">Đặt vé</button>
+          <p id="so-ghe-da-chon" style="color: orange; margin: -20px 0 0px 10px;">
+            Đã chọn:
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const id_chuyen = localStorage.getItem("chuyen_ve_da_chon");
+    console.log("id_chuyen:", id_chuyen);
+
+    // Lấy thông tin chuyến
+    fetch('../php/get_chuyen.php', {
+      method: 'POST',
+      body: new URLSearchParams({ id_chuyen })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+      document.getElementById('ten-tau').innerText = `Chuyến về - Tàu ${data.ten_tau} – ${data.ga_di} → ${data.ga_den}`;
+      document.getElementById('lich-trinh').innerText = `Khởi hành: ${data.gio_di}`;
+      document.getElementById('ngay-di').innerText = `Ngày đi: ${data.ngay_di}`;
+    });
+
+    // Lấy danh sách toa
+    fetch('../php/get_toa.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ id_chuyen })
+    })
+    .then(res => res.json())
+    .then(toaList => {
+      const container = document.getElementById('carriage-list');
+      container.innerHTML = '';
+      const toaDaHien = new Set();
+
+      toaList.sort((a, b) => {
+        const soA = parseInt(a.ten_toa.replace(/\D/g, ''));
+        const soB = parseInt(b.ten_toa.replace(/\D/g, ''));
+        return soA - soB;
+      });
+
+      toaList.forEach(toa => {
+        const key = toa.ten_toa + toa.loai_ghe;
+        if (toaDaHien.has(key)) return;
+        toaDaHien.add(key);
+
+        const div = document.createElement('div');
+        div.className = 'carriage-item toa';
+        div.dataset.tenToa = toa.ten_toa;
+        div.innerText = `${toa.ten_toa} – ${toa.loai_ghe}\nCòn ${toa.ghe_trong} chỗ trống`;
+        container.appendChild(div);
+      });
+
+      // mặc định hiển thị toa đầu tiên khi vào from
+        if (toaList.length > 0) {
+        const toaDauTien = toaList[0].ten_toa;
+        showToa(toaDauTien); // Hiển thị sơ đồ ghế của toa đầu tiên
+        }
+      // Gán sự kiện click sau khi render xong
+      document.querySelectorAll('.toa').forEach(toa => {
+        toa.addEventListener('click', () => {
+          const tenToa = toa.dataset.tenToa;
+          console.log("Bạn đã chọn:", tenToa);
+          showToa(tenToa);
+        });
+      });
+    });
+
+    // Hiển thị sơ đồ ghế
+    function showToa(ten_toa) {
+    fetch('../php/get_ghe.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ id_chuyen, ten_toa })
+    })
+    .then(res => res.json())
+    .then(json => {
+        const gheList = json.danh_sach_ghe;
+        const container = document.getElementById('toa-display');
+        container.innerHTML = '';
+
+        const title = document.createElement('h3');
+        title.innerText = `Sơ đồ ghế – ${ten_toa}`;
+        title.style.color = 'white';
+        title.style.textAlign = 'center';
+        container.appendChild(title);
+
+        for (let i = 0; i < 4; i++) {
+        const row = document.createElement('div');
+        row.className = 'ghe-row';
+
+        for (let j = 0; j < 15; j++) {
+        const ghe = gheList[i * 15 + j];
+        if (!ghe) continue;
+        const btn = createGheButton(ghe);
+        if (btn) row.appendChild(btn); // Chỉ thêm nếu ghế chưa đặt
+      }
+
+
+        container.appendChild(row);
+        }
+    });
+    }
+
+    function createGheButton(ghe) {
+    const btn = document.createElement('button');
+    btn.className = 'ghe';
+    btn.innerText = ghe.id;
+    if (ghe.booked) {
+        btn.classList.add('da-dat');
+        btn.disabled = true;
+    }
+    btn.onclick = () => chonGhe(ghe.id, btn);
+    return btn;
+    }
+
+    // Xử lý chọn ghế
+    function chonGhe(soGhe, btn) {
+        const thongTinTimVe = JSON.parse(localStorage.getItem("tim_ve"));
+        const soVeToiDa = parseInt(thongTinTimVe.so_luong_ve) || 0;
+        const gheDangChon = document.querySelectorAll('.chon');
+
+        if (!btn.classList.contains('chon') && gheDangChon.length >= soVeToiDa) {
+            alert(`Bạn chỉ được chọn tối đa ${soVeToiDa} ghế.`);
+            return;
+        }
+
+        btn.classList.toggle('chon');
+        // Cập nhật thông báo số ghế đã chọn
+        document.getElementById('so-ghe-da-chon').innerText =
+            `Đã chọn: ${document.querySelectorAll('.chon').length} / ${soVeToiDa}`;
+}
+
+    // Xử lý đặt vé
+    function datVe() {
+      const gheDaChon = [...document.querySelectorAll('.chon')].map(g => g.innerText);
+      const thongTinTimVe = JSON.parse(localStorage.getItem("tim_ve"));
+      const soVeToiDa = parseInt(thongTinTimVe.so_luong_ve) || 0;
+
+      if (gheDaChon.length === 0) {
+        alert("Vui lòng chọn ít nhất một ghế.");
+        return;
+      }
+
+      if (gheDaChon.length > soVeToiDa) {
+        alert(`Bạn chỉ được chọn tối đa ${soVeToiDa} ghế.`);
+        return;
+      }
+
+      // Lưu ghế chiều đi vào localStorage
+      localStorage.setItem("ghe_chieu_ve", JSON.stringify(gheDaChon));
+
+      // Chuyển trang tùy theo loại vé
+        window.location.href = "thanh_toan.html";
+    }
+  </script>
+</body>
+</html>

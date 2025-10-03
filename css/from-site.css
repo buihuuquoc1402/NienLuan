@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero-section {
+  height: 100vh;
+  background: url("../images/train2.jpg") no-repeat center center;
+  background-size: cover;
+  position: relative;
+}
+
+.overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+  height: 100%;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.form-container {
+  width: 500px;
+  height: 450px;
+  margin-top: 100px;
+  left: 50%;
+  transform: translateX(90%);
+  /*background: rgba(255, 255, 255, 0.1);*/
+  background-color: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 1);
+}
+
+.form-container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form-container input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.form-container button {
+  width: 100%;
+  padding: 12px;
+  background-color: #ff9933;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.form-container button:hover {
+  background-color: #e68a00;
+}
+
+/*thông báo*/
+#thongbao {
+  position: absolute;          /* Cố định trên màn hình */
+  top: 20px;            /* Cách mép trên 20px */
+  left: 50%;                /* Căn giữa theo chiều ngang */
+  transform: translateX(-50%);
+  min-width: 300px;
+  max-width: 500px;
+  text-align: center;
+  padding: 14px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  display: none;            /* Ban đầu ẩn */
+  z-index: 9999;            /* Luôn nổi trên cùng */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  animation: slideDown 0.5s ease;
+}
+
+/* Thông báo thành công */
+#thongbao.success {
+  background-color: #e6ffe6;
+  color: #008000;
+  border: 1px solid #00b300;
+}
+
+/* Thông báo lỗi */
+#thongbao.error {
+  background-color: #ffe6e6;
+  color: #cc0000;
+  border: 1px solid #ff1a1a;
+}
+
+/* Hiệu ứng trượt xuống */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

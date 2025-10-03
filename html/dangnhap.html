@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đăng Nhập</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/from-site.css">
+  <style>
+    #username {
+      margin-top: 50px;
+    }
+    #password {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="overlay"></div>
+        <div id="thongbao"></div>
+        <div class="form-container" style="margin-top: -610px; margin-left: 30px;">
+          <h2 style="padding: 5px;">Đăng Nhập</h2>
+          <form action="../php/xulydangnhap.php" method="post">
+            <!--<div style="padding-top: 20px; color: orange;"><label for="username">Tên đăng nhập:</label></div>-->
+            <input type="text" id="username" name="username" placeholder="Tên đăng nhập" required>
+
+            <!--<div style="color: orange;"><label for="password">Mật khẩu:</label></div>-->
+            <input type="password" id="password" name="password" placeholder="Mật khẩu" required>
+
+            <button type="submit" style="margin-top: 70px;">Đăng Nhập</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  
+  <script>
+    document.querySelector("form").addEventListener("submit", function(e) {
+        e.preventDefault(); // Ngăn form gửi theo cách truyền thống
+
+        const email = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        fetch("../php/xulydangnhap.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: `username=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messageBox = document.createElement("div");
+            messageBox.style.marginTop = "15px";
+            messageBox.style.color = data.status === "success" ? "green" : "red";
+            messageBox.textContent = data.message;
+
+            // Xóa thông báo cũ nếu có
+            const oldMessage = document.querySelector(".form-container div.message");
+            if (oldMessage) oldMessage.remove();
+
+            messageBox.classList.add("message");
+            document.querySelector(".form-container").appendChild(messageBox);
+
+            // Nếu đăng nhập thành công, có thể chuyển hướng
+            if (data.status === "success") {
+                localStorage.setItem("user", JSON.stringify(data.user));
+                setTimeout(() => {
+                    window.location.href = "../html/index.html"; // hoặc trang bạn muốn
+                }, 1500);
+            }
+        })
+        .catch(error => {
+            console.error("Lỗi khi gửi yêu cầu:", error);
+        });
+    });
+  </script>
+</body>
+</html>

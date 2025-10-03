@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đặt Vé Tàu</title>
+  <link rel="icon" type="image/png" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../css/Dat_ve.css">
+</head>
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="overlay">
+        <form class="booking-form" id="booking-form">
+          <div class="trip-type">
+            <label><input type="radio" name="trip_type" value="khuhoi"> Khứ hồi</label>
+            <label><input type="radio" name="trip_type" value="motchieu" checked> Một chiều</label>
+          </div>
+
+          <div class="form-group">
+            <label for="ga_di">Ga đi</label>
+            <select name="ga_di" id="ga_di" required>
+              <option value="">-- Chọn ga đi --</option>
+              <!-- Các option sẽ được thêm bằng JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ga_den">Ga đến</label>
+            <select name="ga_den" id="ga_den" required>
+              <option value="">-- Chọn ga đến --</option>
+              <!-- Các option sẽ được thêm bằng JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="so_luong_ve">Số lượng vé</label>
+            <input type="text" name="so_luong_ve" id="so_luong_ve" min="1" required>
+          </div> 
+
+          <div class="form-group">
+            <label for="ngay_di">Ngày đi</label>
+            <input type="date" name="ngay_di" id="ngay_di" required>
+          </div>
+
+          <div class="form-group" id="ngayve-group" style="display: none;">
+            <label for="ngay_ve">Ngày về (Khứ hồi)</label>
+            <input type="date" name="ngay_ve" id="ngay_ve">
+          </div>
+
+          <button type="submit" class="submit-btn">Tìm chuyến tàu</button>
+        </form>
+
+        <div id="ketqua" class="result-section"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tripTypeRadios = document.querySelectorAll('input[name="trip_type"]');
+      const ngayVeGroup = document.getElementById("ngayve-group");
+
+      function toggleNgayVe() {
+        const selected = document.querySelector('input[name="trip_type"]:checked').value;
+        ngayVeGroup.style.display = selected === "khuhoi" ? "block" : "none";
+      }
+
+      tripTypeRadios.forEach(radio => radio.addEventListener("change", toggleNgayVe));
+      toggleNgayVe(); // chạy khi load trang
+
+      
+    });
+    // Lấy danh sách ga từ CSDL
+    fetch("../php/lay_ga.php")
+    .then(res => res.json())
+    .then(data => {
+      const gaDiSelect = document.getElementById("ga_di");
+      const gaDenSelect = document.getElementById("ga_den");
+
+      data.forEach(ga => {
+        const option1 = document.createElement("option");
+        option1.value = ga.ma_ga;
+        option1.textContent = ga.ten_ga;
+        gaDiSelect.appendChild(option1);
+
+        const option2 = document.createElement("option");
+        option2.value = ga.ma_ga;
+        option2.textContent = ga.ten_ga;
+        gaDenSelect.appendChild(option2);
+      });
+    });
+    // Xử lý form tìm chuyến tàu
+    document.getElementById("booking-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+
+      fetch("../php/xulytimchuyentau.php", {
+        method: "POST",
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        const ketqua = document.getElementById("ketqua");
+        ketqua.innerHTML = "";
+
+        if (data.chuyen_di.length > 0) {
+          ketqua.innerHTML += "<h3>Chuyến đi:</h3>";
+          data.chuyen_di.forEach(c => {
+            ketqua.innerHTML += `
+              <div class="train-info">
+                <p><strong>${c.ten_tau}</strong> (${c.id_chuyen})</p>
+                <p>${c.ga_di} → ${c.ga_den}</p>
+                <p>Ngày đi: ${c.ngay_di} | Giờ đi: ${c.gio_di}</p>
+                <p>Giá vé: ${c.gia_ve.toLocaleString()} VNĐ</p>
+              </div>
+            `;
+          });
+        }
+
+        if (data.chuyen_ve.length > 0) {
+          ketqua.innerHTML += "<h3>Chuyến về:</h3>";
+          data.chuyen_ve.forEach(c => {
+            ketqua.innerHTML += `
+              <div class="train-info">
+                <p><strong>${c.ten_tau}</strong> (${c.id_chuyen})</p>
+                <p>${c.ga_di} → ${c.ga_den}</p>
+                <p>Ngày về: ${c.ngay_di} | Giờ đi: ${c.gio_di}</p>
+                <p>Giá vé: ${c.gia_ve.toLocaleString()} VNĐ</p>
+              </div>
+            `;
+          });
+        }
+
+        if (data.chuyen_di.length === 0 && data.chuyen_ve.length === 0) {
+          ketqua.innerHTML = "<p>Không tìm thấy chuyến tàu phù hợp.</p>";
+        }
+      });
+    });
+
+    document.getElementById("booking-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const data = {};
+      formData.forEach((value, key) => {
+        data[key] = value;
+      });
+
+      // Lưu dữ liệu vào localStorage
+      localStorage.setItem("tim_ve", JSON.stringify(data));
+
+      // Chuyển sang trang kết quả
+      window.location.href = "chuyentau.html";
+    });
+  </script>
+</body>
+</html>

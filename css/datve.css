@@ -1,0 +1,246 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero-section {
+  height: 100vh;
+  background: url("../images/train2.jpg") no-repeat center center;
+  background-size: cover;
+  position: relative;
+}
+
+.overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+  height: 100%;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.form-container {
+  position: absolute;
+  width: 1200px;
+  height:650px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 1);
+}
+
+.form-container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form-container input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.form-container button {
+  width: 100%;
+  padding: 12px;
+  background-color: #ff9933;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.form-container button:hover {
+  background-color: #e68a00;
+}
+
+#dat-ve {
+    margin: 10px auto;
+    width: 200px;
+    justify-content: center;
+    margin-left: 470px;
+}
+
+.carriage-list {
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 10px 0 10px 0;
+  gap: 10px;
+  scroll-behavior: smooth;
+}
+
+.carriage-item {
+    height: 60px;
+    flex: 0 0 auto;
+    background-color: #ff6600;
+    color: white;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    cursor: pointer;
+    min-width: 220px;
+    text-align: center;
+}
+
+.carriage-item.active {
+    background-color: white;
+    color: black;
+    border: 2px solid #ccc;
+}
+
+.carriage-item:hover {
+  background-color: #e65c00;
+}
+
+.carriage-scroll-wrapper {
+  position: relative;
+  padding-bottom: 20px; /* tạo khoảng cho thanh cuộn */
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Thanh cuộn ngang */
+.carriage-list::-webkit-scrollbar {
+  height: 8px; /* chiều cao thanh cuộn ngang */
+}
+
+/* Nền thanh cuộn */
+.carriage-list::-webkit-scrollbar-track {
+  background: transparent; /* nền trong suốt */
+}
+
+/* Thanh cuộn chính */
+.carriage-list::-webkit-scrollbar-thumb {
+  background-color: orange; /* màu cam */
+  border-radius: 4px;
+}
+
+/* Hover thanh cuộn */
+.carriage-list::-webkit-scrollbar-thumb:hover {
+  background-color: #ff9900;
+}
+
+/* Container hiển thị sơ đồ */
+#toa-display {
+  padding: 20px;
+  background-color: #1e1e1e;
+  border-radius: 8px;
+  max-width: 1000px;
+  margin: 12px auto;
+}
+
+/* Tiêu đề sơ đồ */
+#toa-display h3 {
+  font-size: 20px;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+/* Hàng ghế */
+.ghe-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  margin-bottom: 10px;
+}
+
+/* Ghế */
+.ghe {
+  width: 40px;
+  height: 40px;
+  margin: 3px;
+  background-color: #4CAF50;
+  color: white;
+  font-size: 11px;
+  border: none;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 1.2;
+  padding: 2px;
+  transition: transform 0.2s ease;
+}
+
+/* Hover ghế */
+.ghe:hover {
+  transform: scale(1.1);
+  cursor: pointer;
+}
+
+/* Ghế đã đặt */
+.ghe.da-dat {
+  background-color: #999;
+  color: transparent;
+  pointer-events: none;
+}
+
+/* Ghế đang chọn */
+.ghe.chon {
+  background-color: white; /* ghế đang chọn */
+  color: black;
+  border: 2px solid #ccc;
+}
+
+/* Lối đi giữa (nếu cần chèn giữa các ghế) */
+.loi-di {
+  width: 20px;
+}
+
+/* Responsive cho màn hình nhỏ */
+@media screen and (max-width: 768px) {
+  .ghe {
+    width: 32px;
+    height: 32px;
+    font-size: 10px;
+    margin: 2px;
+  }
+
+  #toa-display {
+    padding: 10px;
+  }
+}
+.legend {
+  font-size: 14px;
+  margin-top: 10px;
+  color: orange;
+}
+
+.box {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 12px;
+  border: 1px solid #ccc;
+  vertical-align: middle;
+}
+
+.box.sold {
+  background-color: #999; /* xám */
+}
+
+.box.available {
+  background-color: #ffa500; /* cam */
+}
+
+.box.selected {
+  background-color: #fff; /* trắng */
+}
